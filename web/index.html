@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2 账号管理器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0f0e'/%3E%3Cpath d='M8 22V10h9l4 4v8' fill='none' stroke='%23e8a33d' stroke-width='2'/%3E%3Cpath d='M8 14h15' stroke='%23e8a33d' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M4 19h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9m0 0 4 4m-4-4-4 4M4 5h16"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM4 15V4h11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4zm0 5v5m0 3v1"/></symbol>
+  <symbol id="i-drive" viewBox="0 0 24 24"><path d="M3 13h18M6 13 8 5h8l2 8v6H6z"/><circle cx="16" cy="16" r="1"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 10l2 2-2 2M12 14h5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 5-3 7-7 9-4-2-7-4-7-9V6l7-3z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h3l5 4V5L7 9H4zM17 9l4 6M21 9l-4 6"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><svg><use href="#i-layers"></use></svg></div>
+      <div class="brand-text">
+        <div class="brand-title">CS2 账号管理器</div>
+        <div class="brand-sub" id="version">LOCAL CONSOLE</div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="sync">同步设置</button>
+      <button class="tab" data-view="package">备份与恢复</button>
+      <button class="tab" data-view="voice">解除默认静音</button>
+      <button class="tab" data-view="env">环境</button>
+    </nav>
+
+    <div class="runstate" id="runstate"></div>
+  </header>
+
+  <div class="strip">
+    <span class="strip-item">
+      <svg class="ico"><use href="#i-drive"></use></svg>
+      <span class="micro">STEAM</span>
+      <span class="strip-val" id="steamPath">检测中</span>
+    </span>
+    <span class="strip-item">
+      <svg class="ico"><use href="#i-folder"></use></svg>
+      <span class="micro">CS2</span>
+      <span class="strip-val" id="csgoPath">检测中</span>
+    </span>
+    <span class="strip-item">
+      <span class="micro">账号</span>
+      <b class="strip-num" id="accCount">0</b>
+    </span>
+    <div class="strip-actions">
+      <button class="btn btn-sm" id="btnDetect"><svg class="ico"><use href="#i-refresh"></use></svg>重新检测</button>
+      <button class="btn btn-sm" id="btnSetPath">指定目录</button>
+    </div>
+  </div>
+
+  <div class="viewport">
+    <!-- 同步 -->
+    <section class="view active" data-view="sync">
+      <div class="view-head">
+        <h1>将单账号设置同步到其他账号</h1>
+        <p>选一个主账号作为来源，再勾选要被覆盖的账号；被覆盖的文件会先完整备份。</p>
+        <p class="view-note">前提：账号需在本机登录并运行过一次 CS2，才会生成可同步的设置文件。</p>
+        <p class="view-note">启动游戏时若弹出 Steam 云冲突提示，选择「本地存档」以保留本机设置。</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">主账号</span>
+          <span class="panel-note mono" id="srcNote">—</span>
+        </div>
+        <div class="picker" id="srcPicker"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">被覆盖账号</span>
+          <div class="head-tools">
+            <span class="panel-note"><b id="tgtCount">0</b> 个已选</span>
+            <button class="link-btn" id="btnSelectOthers">全选其他</button>
+            <button class="link-btn" id="btnClearTargets">清空</button>
+          </div>
+        </div>
+        <div class="picker" id="tgtPicker"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">同步内容</span>
+          <span class="panel-note" id="payloadNote">—</span>
+        </div>
+        <div class="chips" id="catChips"></div>
+        <p class="hint-line">武器配置只同步购买偏好、收藏与随机槽位；程序不能同步武器选择，需在游戏内手动选择。</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">待写入文件</span>
+          <span class="panel-note" id="fileNote">—</span>
+        </div>
+        <div class="file-grid" id="filePreview"></div>
+      </div>
+
+      <div id="syncResult"></div>
+    </section>
+
+    <!-- 备份与恢复 -->
+    <section class="view" data-view="package">
+      <div class="view-head">
+        <h1>备份与恢复</h1>
+        <p>导出的设置包是标准 zip，可长期留存或带到另一台机器；导入时可覆盖所选账号，也可按原账号回灌。</p>
+        <p class="view-note">前提：账号需在本机登录并运行过一次 CS2，才会生成可备份的设置文件。</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">选择账号</span>
+          <div class="head-tools">
+            <label class="check"><input type="checkbox" id="packAll"><span>全部账号</span></label>
+          </div>
+        </div>
+        <div class="picker" id="packPicker"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">备份内容</span>
+          <span class="panel-note mono" id="packSummary">—</span>
+        </div>
+        <div class="chips" id="packChips"></div>
+        <p class="hint-line">武器配置只备份购买偏好、收藏与随机槽位；程序不能同步武器选择。</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="btnExport">生成设置包</button>
+          <button class="btn" id="btnRevealExports"><svg class="ico"><use href="#i-folder"></use></svg>导出目录</button>
+        </div>
+        <div id="exportResult"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">导入设置包</span>
+          <span class="panel-note">覆盖前同样会备份目标账号</span>
+        </div>
+        <div class="field-row">
+          <select id="importSelect" class="select"></select>
+        </div>
+        <div class="field-row">
+          <label class="check"><input type="radio" name="importMode" value="apply" checked><span>写入上面所选账号</span></label>
+          <label class="check"><input type="radio" name="importMode" value="restore"><span>按包内原账号回灌</span></label>
+          <label class="check"><input type="checkbox" id="importGameCfg"><span>同时恢复游戏目录自定义 cfg</span></label>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnImport">执行导入</button>
+          <button class="btn" id="btnUpload"><svg class="ico"><use href="#i-upload"></use></svg>上传 zip</button>
+          <input type="file" id="fileInput" accept=".zip" hidden>
+        </div>
+        <div id="importResult"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">备份历史</span>
+          <button class="link-btn" id="btnReloadBackups">刷新</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="backupTable">
+            <thead><tr><th>时间</th><th>类型</th><th>源</th><th>目标</th><th class="num">文件</th><th class="num">大小</th><th></th></tr></thead>
+            <tbody><tr><td colspan="7" class="empty">加载中</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">游戏目录自定义 cfg</span>
+          <span class="panel-note">全机共享，不区分账号</span>
+        </div>
+        <div id="gameCfgList" class="file-list"></div>
+      </div>
+    </section>
+
+    <!-- 解除默认静音 -->
+    <section class="view" data-view="voice">
+      <div class="view-head">
+        <h1>解除默认静音</h1>
+        <p>国内平台会把非优先玩家默认静音，局内要逐个手动解除，demo 中无法解除。清空语音名单后所有人默认可听，demo 语音也恢复正常。</p>
+        <p class="view-note">前提：账号需在本机登录并运行过一次 CS2，才会生成语音名单文件。</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="micro">选择账号</span>
+          <div class="head-tools">
+            <span class="panel-note"><b id="voiceCount">0</b> 个已选</span>
+            <button class="link-btn" id="btnVoiceSelectAll">全选</button>
+            <button class="link-btn" id="btnVoiceClear">清空</button>
+          </div>
+        </div>
+        <div class="picker" id="voicePicker"></div>
+        <div class="actions">
+          <button class="btn btn-danger" id="btnVoiceRun">
+            <svg class="ico"><use href="#i-mute"></use></svg>清空所选账号的语音名单
+          </button>
+        </div>
+        <div id="voiceResult"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="micro">处理对象</span></div>
+        <div class="voice-list" id="voiceList"></div>
+        <p class="panel-desc" style="margin:12px 0 0">
+          文件位于 <span class="mono">Steam\userdata\每个账户\730\remote\voice_ban.dt</span>，内容清空后文件本身保留为空文件；
+          账号下没有该文件时不做改动。
+        </p>
+      </div>
+
+      <div class="panel param-panel">
+        <div class="panel-head"><span class="micro">平台启动参数</span></div>
+        <div class="param-row">
+          <code id="paramText">-worldwide</code>
+          <button class="btn btn-sm" id="btnCopyParam"><svg class="ico"><use href="#i-copy"></use></svg>复制</button>
+        </div>
+        <div class="note-inline">
+          使用国内平台时，加入该参数只影响默认静音等次要内容，实际连接的仍然是中国境内的平台服务器，不影响实际对局延迟。
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="micro">执行条件</span></div>
+        <ol class="steps">
+          <li>先运行过一次 CS2，确认账号下已生成 <span class="mono">voice_ban.dt</span>。</li>
+          <li>退出 CS2 后再执行，减少写入冲突。</li>
+          <li>回到本页执行清空，确认列表中文件大小变为 <span class="mono">0 B</span>。</li>
+          <li>按需在启动参数中加入 <span class="mono">-worldwide</span>，重新进入游戏验证语音。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 环境 -->
+    <section class="view" data-view="env">
+      <div class="view-head">
+        <h1>环境</h1>
+        <p>本工具只改写 CS2 的设置类文件，运行在本机回环地址，不联网、不上传任何数据。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><span class="micro">路径</span></div>
+          <dl class="kv" id="envPaths"></dl>
+          <div class="actions">
+            <button class="btn" id="btnRevealApp"><svg class="ico"><use href="#i-folder"></use></svg>程序目录</button>
+            <button class="btn" id="btnRevealLogs">日志目录</button>
+            <button class="btn" id="btnQuit">退出程序</button>
+            <a class="btn" href="https://github.com/LiuMashiro/CS2-Account-Tool" target="_blank" rel="noopener">
+              <svg class="ico"><use href="#i-github"></use></svg>GitHub
+            </a>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="micro">文件范围</span></div>
+          <ul class="scope">
+            <li><b>会写入</b>：控制台设置与准星、键位表、视频设置、购买菜单与武器收藏。</li>
+            <li><b>写入方式</b>：先备份目标原文件到 <span class="mono">backups</span>，再按清单覆盖；未出现在源账号的同类文件保持原样。</li>
+            <li><b>备份节奏</b>：每次写入前生成快照，保留最近 60 份，超出后自动清理。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="micro">账号明细</span></div>
+        <div class="table-wrap">
+          <table class="table" id="accTable">
+            <thead><tr><th>账号</th><th>登录名</th><th class="num">AccountID</th><th class="num">文件</th><th class="num">占用</th><th>最近活动</th><th>语音名单</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="hint">
+        <svg class="ico"><use href="#i-shield"></use></svg>
+        <div>所有写操作都可从备份历史一键回滚；还原前会对当前状态再做一次快照，可随时回到还原前的状态。</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="actionbar" id="syncBar" hidden>
+    <div class="actionbar-inner">
+      <div class="actionbar-note">
+        <svg class="ico"><use href="#i-warn"></use></svg>
+        <span><b>执行前请退出 CS2</b>：游戏运行中写入可能产生冲突。</span>
+      </div>
+      <div class="actionbar-main">
+        <button class="btn btn-primary" id="btnPreview">预览并执行</button>
+        <button class="btn" id="btnRevealBackups"><svg class="ico"><use href="#i-folder"></use></svg>备份目录</button>
+        <span class="actions-hint" id="actionHint"></span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="console" id="console">
+    <div class="console-head">
+      <span class="micro"><svg class="ico"><use href="#i-terminal"></use></svg>运行日志</span>
+      <div class="console-tools">
+        <button class="link-btn" id="btnClearLog">清空</button>
+        <button class="link-btn" id="btnToggleLog">收起</button>
+      </div>
+    </div>
+    <div class="console-body" id="consoleBody"></div>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span class="micro" id="modalTitle">确认</span>
+      <button class="icon-btn" id="modalClose"><svg class="ico"><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>
